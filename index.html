@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Number or Quality? Data Game</title>
+<meta name="claude:search" content="A picture game where students decide whether data is quantitative or qualitative. Each answer shows a one-line reason in simple English and Kannada. 30 items with scores and a review of mistakes.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef6f4;--card:#fff;--ink:#16302b;--num:#1f5fbf;--qual:#a8347a;--good:#17733f;--bad:#b3362a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10201d;--card:#1b302c;--ink:#eef6f4;--num:#8ab6ff;--qual:#ff9bd2;--good:#72d69c;--bad:#ff9a8d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10201d;--card:#1b302c;--ink:#eef6f4;--num:#8ab6ff;--qual:#ff9bd2;--good:#72d69c;--bad:#ff9a8d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo Tamma 2",system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:14px;text-align:center}
+h1{font-size:1.7rem;margin:4px 0;line-height:1.2}
+p{margin:6px 0}
+.box{background:var(--card);border-radius:20px;padding:14px;margin:10px 0}
+.pic{font-size:5.5rem;line-height:1.3}
+.name{font-size:1.6rem;font-weight:800}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:800 1.05rem/1.3 inherit;font-family:inherit;padding:14px 8px;border-radius:16px;border:3px solid currentColor;background:var(--card);color:var(--ink);cursor:pointer;width:100%}
+button.n{color:var(--num)}button.l{color:var(--qual)}
+button:disabled{opacity:.4;cursor:default}
+button.right{opacity:1;border-color:var(--good);color:var(--good)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.n-t{color:var(--num)}.l-t{color:var(--qual)}
+progress{width:100%;height:10px;accent-color:var(--good)}
+.top{display:flex;justify-content:space-between;font-weight:700}
+ul{text-align:left;padding-left:20px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// emoji, English, Kannada, type (n = quantitative, l = qualitative), reason, Kannada reason
+const items=[
+["🌡️","Temperature","ತಾಪಮಾನ","n","We measure it in degrees.","ಇದನ್ನು ಡಿಗ್ರಿಯಲ್ಲಿ ಅಳೆಯುತ್ತೇವೆ."],
+["🧑‍🤝‍🧑","Gender","ಲಿಂಗ","l","It is a type, like boy or girl.","ಇದು ಹುಡುಗ, ಹುಡುಗಿ ಎಂಬ ವಿಧ."],
+["👟","Shoe size","ಶೂ ಅಳತೆ","n","It is a number that shows size.","ಇದು ಗಾತ್ರ ತೋರಿಸುವ ಸಂಖ್ಯೆ."],
+["🎨","Favourite colour","ಇಷ್ಟದ ಬಣ್ಣ","l","A colour is a name, not a number.","ಬಣ್ಣ ಒಂದು ಹೆಸರು, ಸಂಖ್ಯೆಯಲ್ಲ."],
+["⚖️","Weight of a person","ವ್ಯಕ್ತಿಯ ತೂಕ","n","We measure it in kilograms.","ಇದನ್ನು ಕಿಲೋಗ್ರಾಂನಲ್ಲಿ ಅಳೆಯುತ್ತೇವೆ."],
+["📏","Height","ಎತ್ತರ","n","We measure it in centimetres.","ಇದನ್ನು ಸೆಂಟಿಮೀಟರ್‌ನಲ್ಲಿ ಅಳೆಯುತ್ತೇವೆ."],
+["🎂","Age","ವಯಸ್ಸು","n","We count it in years.","ಇದನ್ನು ವರ್ಷಗಳಲ್ಲಿ ಎಣಿಸುತ್ತೇವೆ."],
+["🩸","Blood group","ರಕ್ತದ ಗುಂಪು","l","A, B, O are group names.","A, B, O ಗುಂಪಿನ ಹೆಸರುಗಳು."],
+["💯","Exam marks","ಪರೀಕ್ಷೆಯ ಅಂಕಗಳು","n","Marks are numbers we can add.","ಅಂಕಗಳನ್ನು ಕೂಡಬಹುದು."],
+["🍎","Favourite fruit","ಇಷ್ಟದ ಹಣ್ಣು","l","It is the name of a fruit.","ಇದು ಹಣ್ಣಿನ ಹೆಸರು."],
+["👨‍👩‍👧‍👦","Family members","ಕುಟುಂಬದ ಸದಸ್ಯರ ಸಂಖ್ಯೆ","n","We can count them.","ಅವರನ್ನು ಎಣಿಸಬಹುದು."],
+["🗣️","Mother tongue","ಮಾತೃಭಾಷೆ","l","It is the name of a language.","ಇದು ಭಾಷೆಯ ಹೆಸರು."],
+["🏏","Runs scored","ಗಳಿಸಿದ ರನ್‌ಗಳು","n","Runs are counted.","ರನ್‌ಗಳನ್ನು ಎಣಿಸುತ್ತೇವೆ."],
+["🐶","Favourite animal","ಇಷ್ಟದ ಪ್ರಾಣಿ","l","It is the name of an animal.","ಇದು ಪ್ರಾಣಿಯ ಹೆಸರು."],
+["💰","Price of a pen","ಪೆನ್ನಿನ ಬೆಲೆ","n","It is an amount in rupees.","ಇದು ರೂಪಾಯಿಯಲ್ಲಿರುವ ಮೊತ್ತ."],
+["👁️","Eye colour","ಕಣ್ಣಿನ ಬಣ್ಣ","l","It describes how something looks.","ಇದು ಹೇಗೆ ಕಾಣುತ್ತದೆ ಎಂದು ಹೇಳುತ್ತದೆ."],
+["🚶","Distance to school","ಶಾಲೆಗೆ ಇರುವ ದೂರ","n","We measure it in kilometres.","ಇದನ್ನು ಕಿಲೋಮೀಟರ್‌ನಲ್ಲಿ ಅಳೆಯುತ್ತೇವೆ."],
+["😋","Taste of food","ಆಹಾರದ ರುಚಿ","l","Sweet or spicy is a quality.","ಸಿಹಿ, ಖಾರ ಎಂಬುದು ಗುಣ."],
+["⏰","Study time","ಓದುವ ಸಮಯ","n","We measure it in hours.","ಇದನ್ನು ಗಂಟೆಗಳಲ್ಲಿ ಅಳೆಯುತ್ತೇವೆ."],
+["⚽","Favourite game","ಇಷ್ಟದ ಆಟ","l","It is the name of a game.","ಇದು ಆಟದ ಹೆಸರು."],
+["📚","Books in your bag","ಚೀಲದಲ್ಲಿರುವ ಪುಸ್ತಕಗಳ ಸಂಖ್ಯೆ","n","We can count the books.","ಪುಸ್ತಕಗಳನ್ನು ಎಣಿಸಬಹುದು."],
+["🌦️","Type of weather","ಹವಾಮಾನದ ವಿಧ","l","Sunny or rainy is a description.","ಬಿಸಿಲು, ಮಳೆ ಎಂಬುದು ವರ್ಣನೆ."],
+["🌧️","Rainfall","ಮಳೆಯ ಪ್ರಮಾಣ","n","We measure it in millimetres.","ಇದನ್ನು ಮಿಲಿಮೀಟರ್‌ನಲ್ಲಿ ಅಳೆಯುತ್ತೇವೆ."],
+["🏘️","Village name","ಊರಿನ ಹೆಸರು","l","It is a name.","ಇದು ಒಂದು ಹೆಸರು."],
+["🥛","Milk in a can","ಕ್ಯಾನ್‌ನಲ್ಲಿರುವ ಹಾಲು","n","We measure it in litres.","ಇದನ್ನು ಲೀಟರ್‌ನಲ್ಲಿ ಅಳೆಯುತ್ತೇವೆ."],
+["👕","T-shirt size: S, M, L","ಟಿ-ಶರ್ಟ್ ಅಳತೆ: S, M, L","l","S, M, L are labels, not numbers.","S, M, L ಗುರುತುಗಳು, ಸಂಖ್ಯೆಗಳಲ್ಲ."],
+["🚌","Bus number","ಬಸ್ ಸಂಖ್ಯೆ","l","The number is only a name for the bus.","ಈ ಸಂಖ್ಯೆ ಬಸ್ಸನ್ನು ಗುರುತಿಸಲು ಮಾತ್ರ."],
+["📱","Phone number","ಫೋನ್ ಸಂಖ್ಯೆ","l","It identifies a person; we do not add it.","ಇದು ಗುರುತಿಗೆ ಮಾತ್ರ; ಇದನ್ನು ಕೂಡುವುದಿಲ್ಲ."],
+["❤️","Heartbeats per minute","ನಿಮಿಷಕ್ಕೆ ಹೃದಯ ಬಡಿತ","n","We count the beats.","ಬಡಿತಗಳನ್ನು ಎಣಿಸುತ್ತೇವೆ."],
+["🌸","Smell of a flower","ಹೂವಿನ ಪರಿಮಳ","l","We can feel it, but it is not a number.","ಇದನ್ನು ಅನುಭವಿಸುತ್ತೇವೆ; ಇದು ಸಂಖ್ಯೆಯಲ್ಲ."]];
+const names={n:["Quantitative","ಪರಿಮಾಣಾತ್ಮಕ (ಸಂಖ್ಯೆ)","🔢"],l:["Qualitative","ಗುಣಾತ್ಮಕ (ಗುಣ / ಹೆಸರು)","🏷️"]};
+const app=document.getElementById("app");
+let list,i,score,wrong;
+function btn(t,extra=""){return `<button class="${t}" data-t="${t}" ${extra}>${names[t][2]} ${names[t][0]}<br><small>${names[t][1]}</small></button>`}
+function intro(){
+app.innerHTML=`<h1>Number or Quality? 🤔</h1><p>ಸಂಖ್ಯೆಯೋ ಅಥವಾ ಗುಣವೋ?</p>
+<div class="box"><h2 class="n-t">🔢 Quantitative</h2><p>Data we can <b>count or measure</b>.<br>ಎಣಿಸಬಹುದಾದ ಅಥವಾ ಅಳೆಯಬಹುದಾದ ಮಾಹಿತಿ.</p><p>Example: 12 years, 40 kg</p></div>
+<div class="box"><h2 class="l-t">🏷️ Qualitative</h2><p>Data that tells a <b>quality, type or name</b>.<br>ಗುಣ, ವಿಧ ಅಥವಾ ಹೆಸರು ತಿಳಿಸುವ ಮಾಹಿತಿ.</p><p>Example: red, mango</p></div>
+<button id="go">▶️ Start game · ಆಟ ಶುರು</button>`;
+document.getElementById("go").onclick=start}
+function start(){list=[...items];for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]]}i=score=0;wrong=[];show()}
+function show(){const x=list[i];
+app.innerHTML=`<div class="top"><span>${i+1} / ${list.length}</span><span>⭐ ${score}</span></div><progress max="${list.length}" value="${i}"></progress>
+<div class="box"><div class="pic">${x[0]}</div><div class="name">${x[1]}</div><div>${x[2]}</div></div>
+<div class="row">${btn("n")}${btn("l")}</div><div id="fb" aria-live="polite"></div>`;
+app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>answer(b.dataset.t));scrollTo(0,0)}
+function answer(t){const x=list[i],ok=t===x[3];if(ok)score++;else wrong.push(x);
+app.querySelectorAll("[data-t]").forEach(b=>{b.disabled=true;if(b.dataset.t===x[3])b.classList.add("right")});
+const fb=document.getElementById("fb");
+fb.innerHTML=`<div class="box"><h2 style="margin:0;color:var(--${ok?"good":"bad"})">${ok?"✅ Correct! ಸರಿ!":"❌ Not this one. ತಪ್ಪು."}</h2><p><b>${x[1]} is ${names[x[3]][0]}.</b></p><p>${x[4]}<br>${x[5]}</p></div><button id="next">${i+1<list.length?"Next ➡️ ಮುಂದೆ":"See score 🏆"}</button>`;
+const n=document.getElementById("next");n.onclick=()=>{++i<list.length?show():end()};n.scrollIntoView({block:"nearest"})}
+function end(){
+app.innerHTML=`<div class="box"><div class="pic">${score>=25?"🏆":score>=18?"🌟":"💪"}</div><h1>${score} / ${list.length}</h1><p>${score>=25?"Excellent! ಅತ್ಯುತ್ತಮ!":score>=18?"Good job! ಚೆನ್ನಾಗಿದೆ!":"Try again! ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ!"}</p></div>
+${wrong.length?`<div class="box"><b>Learn these again · ಇವನ್ನು ಮತ್ತೆ ಕಲಿಯಿರಿ</b><ul>${wrong.map(x=>`<li>${x[0]} ${x[1]}: <b>${names[x[3]][0]}</b></li>`).join("")}</ul></div>`:""}
+<button id="go">🔁 Play again · ಮತ್ತೆ ಆಡಿ</button>`;
+document.getElementById("go").onclick=start;scrollTo(0,0)}
+intro();
+</script>
+</body>
+</html>
